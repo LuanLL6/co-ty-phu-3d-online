@@ -1,0 +1,19 @@
+{
+  "name": "co-ty-phu-vn-online",
+  "version": "1.0.0",
+  "description": "Cờ Tỷ Phú Việt Nam Online - Classic 40-space Monopoly with real-time WebSocket multiplayer and Bot AI",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/gameEngine.test.js test/duelEngine.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "three": "^0.188.0",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "project": "Cờ Tỷ Phú Việt Nam 3D Online",
+  "updated": "2026-12-21",
+  "models_3d": {
+    "source": "Kenney 3D Asset Kits via shorepine/kenney",
+    "license": "CC0 1.0 Universal (Public Domain)",
+    "files": [
+      "char-non-la.glb", "char-xe-may.glb", "char-thuyen-rong.glb",
+      "char-meo-tai-loc.glb", "char-nha-cao-tang.glb", "char-vuong-mien.glb",
+      "house-a.glb", "house-b.glb", "house-c.glb",
+      "hotel-a.glb", "hotel-b.glb",
+      "corner-jail.glb", "corner-tower.glb", "corner-fountain.glb", "corner-gate.glb",
+      "tree-festive.glb", "cabin-snow.glb", "snowman.glb",
+      "lantern.glb", "lights-colored.glb",
+      "coin-gold.glb", "chest.glb", "flag.glb", "boat.glb"
+    ]
+  },
+  "textures_and_portraits": {
+    "source": "Generated via Antigravity image-generator (Nano Banana)",
+    "files": [
+      "vietnam-map.jpg",
+      "tabletop-backdrop.jpg",
+      "chibi-non-la.jpg",
+      "chibi-xe-may.jpg",
+      "chibi-thuyen-rong.jpg",
+      "chibi-meo-tai-loc.jpg",
+      "chibi-nha-cao-tang.jpg",
+      "chibi-vuong-mien.jpg"
+    ]
+  }
+}

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cờ Tỷ Phú Việt Nam 3D Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/vendor/three/build/three.module.js",
+      "three/addons/": "/vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- LOBBY SCREEN -->
+  <div id="lobby-screen" class="screen">
+    <header class="lobby-header">
+      <div class="brand-badge">
+        <svg class="vn-flag" viewBox="0 0 30 20" width="18" height="12" aria-hidden="true">
+          <rect width="30" height="20" rx="3" fill="#DA251D"/>
+          <polygon points="15,4 16.76,9.41 22.45,9.41 17.85,12.76 19.61,18.17 15,14.82 10.39,18.17 12.15,12.76 7.55,9.41 13.24,9.41" fill="#FFFF00"/>
+        </svg>
+        THREE.JS 3D PBR · 40 Ô KINH ĐIỂN
+      </div>
+      <h1 class="brand-title">CỜ TỶ PHÚ <span>VIỆT NAM 3D</span></h1>
+      <p class="brand-sub">Xoay 360° bàn cờ 3D thật · Bản đồ Việt Nam nổi khối &amp; Biển Đông lấp lánh · Chơi online cùng bạn bè</p>
+    </header>
+
+    <main class="lobby-grid">
+      <section class="card lobby-card">
+        <h2>Chọn nhân vật Chibi 3D</h2>
+        <label class="field">
+          <span>Tên hiển thị</span>
+          <input id="player-name" type="text" maxlength="18" placeholder="Ví dụ: Minh Khôi" />
+        </label>
+        <div class="field">
+          <span>Nhân vật</span>
+          <div id="token-picker" class="token-picker"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="lobby-actions">
+          <div class="create-box">
+            <h3>Chọn chế độ chơi</h3>
+            <div class="mode-picker" id="mode-picker">
+              <button type="button" class="mode-opt selected" data-mode="classic">
+                <strong>🎲 Kinh Điển</strong>
+                <small>40 ô · 2–4 người</small>
+              </button>
+              <button type="button" class="mode-opt" data-mode="duel20">
+                <strong>🧠 Đấu Trí 1v1</strong>
+                <small>20 ô · Hack não</small>
+              </button>
+            </div>
+            <div id="classic-settings-group">
+              <div class="settings-row">
+                <label>
+                  <span>Vốn ban đầu</span>
+                  <select id="setting-cash">
+                    <option value="15000" selected>15 triệu VNĐ</option>
+                    <option value="20000">20 triệu VNĐ</option>
+                    <option value="10000">10 triệu VNĐ</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Tốc độ Bot</span>
+                  <select id="setting-bot-speed">
+                    <option value="1" selected>Bình thường</option>
+                    <option value="2">Nhanh x2</option>
+                  </select>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <label class="checkbox-label">
+                  <input id="setting-auction" type="checkbox" checked />
+                  <span>Đấu giá khi bỏ mua</span>
+                </label>
+                <label class="checkbox-label">
+                  <input id="setting-jackpot" type="checkbox" />
+                  <span>Hũ Lễ Hội</span>
+                </label>
+                <label class="checkbox-label">
+                  <input id="setting-public" type="checkbox" checked />
+                  <span>Công khai</span>
+                </label>
+              </div>
+            </div>
+            <div id="duel-settings-group" class="hidden">
+              <div class="settings-row">
+                <label>
+                  <span>Vốn Đấu Trí</span>
+                  <select id="setting-duel-cash">
+                    <option value="10000" selected>10 triệu VNĐ</option>
+                    <option value="12000">12 triệu VNĐ</option>
+                    <option value="8000">8 triệu VNĐ</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Số vòng đấu</span>
+                  <select id="setting-duel-rounds">
+                    <option value="12">12 vòng (nhanh)</option>
+                    <option value="16" selected>16 vòng (chuẩn)</option>
+                    <option value="20">20 vòng (căng)</option>
+                  </select>
+                </label>
+              </div>
+              <p class="duel-mode-note">4 cơ chế: <strong>Bài số 1–6</strong> · <strong>Nhà Thật/Bẫy</strong> · <strong>Thuế Mù 5s</strong> · <strong>Skill Check 2s</strong></p>
+            </div>
+            <button id="btn-create-room" class="btn btn-plum btn-lg btn-block">🎲 Tạo Phòng 3D Online</button>
+          </div>
+
+          <div class="join-box">
+            <h3>Vào phòng bằng mã</h3>
+            <div class="join-row">
+              <input id="join-code" type="text" maxlength="6" placeholder="Mã 6 ký tự" />
+              <button id="btn-join-room" class="btn btn-gold">Vào phòng</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card room-list-card">
+        <div class="card-head">
+          <h2>Phòng đang mở</h2>
+          <button id="btn-refresh-rooms" class="btn btn-ghost btn-sm">↻ Làm mới</button>
+        </div>
+        <div id="room-list" class="room-list">
+          <div class="empty-state">Đang tải danh sách phòng...</div>
+        </div>
+        <div class="quick-tips">
+          <h3>Tính năng 3D mới</h3>
+          <ul>
+            <li><strong>Kéo chuột xoay 360° &amp; lăn zoom</strong> quanh bàn cờ 3D thực thụ.</li>
+            <li><strong>Shader GLSL Biển Đông</strong> gợn sóng, địa hình <strong>Việt Nam 3D + Hoàng Sa &amp; Trường Sa</strong>.</li>
+            <li><strong>Xúc xắc 3D nảy vật lý</strong>, <strong>Chibi 3D nhảy parabol</strong> &amp; đống vàng 3D ánh kim.</li>
+            <li><strong>Bấm thẳng lên ô đất 3D</strong> để mở <strong>Sổ Đỏ</strong>.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- WAITING ROOM SCREEN -->
+  <div id="waiting-screen" class="screen hidden">
+    <div class="card waiting-card">
+      <div class="waiting-top">
+        <div>
+          <div class="eyebrow">PHÒNG CHỜ 3D ONLINE</div>
+          <div class="room-code-big">
+            <span id="wait-room-code">------</span>
+            <button id="btn-copy-link" class="btn btn-soft btn-sm">📋 Chép link mời</button>
+          </div>
+        </div>
+        <button id="btn-wait-leave" class="btn btn-ghost">Rời phòng</button>
+      </div>
+
+      <div id="waiting-slots" class="waiting-slots"></div>
+      <div id="waiting-settings-summary" class="waiting-settings-summary"></div>
+
+      <div class="waiting-footer">
+        <button id="btn-add-bot" class="btn btn-soft">+ Thêm Bot AI</button>
+        <button id="btn-start-game" class="btn btn-plum btn-lg">🚀 Bắt Đầu Ván Đấu 3D</button>
+      </div>
+      <p id="waiting-hint" class="muted-hint"></p>
+    </div>
+  </div>
+
+  <!-- FULL-BLEED 3D WEBGL GAME SCREEN -->
+  <div id="game-screen" class="screen hidden">
+    <canvas id="board-canvas" aria-label="Bàn cờ Cờ Tỷ Phú Việt Nam 3D WebGL"></canvas>
+
+    <div class="hud-overlay">
+      <!-- TOP CENTER FLOATING PILLS -->
+      <header class="top-pills">
+        <div id="turn-pill" class="pill pill-plum">
+          <span id="turn-pill-avatar" class="pill-mini-avatar">🎲</span>
+          <span id="turn-pill-text">Sẵn sàng...</span>
+        </div>
+        <div id="timer-pill" class="pill pill-dark">
+          ⏱ <span id="match-timer">00:00</span> · <span id="turn-badge">Vòng 1</span>
+        </div>
+        <button id="btn-game-copy-link" class="pill pill-light" title="Chép link mời bạn bè">
+          Phòng <strong id="game-room-code">------</strong> 📋
+        </button>
+      </header>
+
+      <!-- 4 CORNER PLAYER HUDS -->
+      <div id="corner-tl" class="corner-hud corner-tl"></div>
+      <div id="corner-tr" class="corner-hud corner-tr"></div>
+      <div id="corner-bl" class="corner-hud corner-bl"></div>
+      <div id="corner-br" class="corner-hud corner-br"></div>
+
+      <!-- LEFT EDGE CIRCULAR TOOLBAR -->
+      <nav class="edge-dock left-dock" aria-label="Công cụ 3D">
+        <button id="btn-cycle-camera" class="dock-btn" title="Đổi góc camera (Toàn cảnh / Tự động / Trên cao)">🎥</button>
+        <button id="btn-toggle-hud" class="dock-btn" title="Ẩn/Hiện thanh thông tin nổi (phím H)">👁️</button>
+        <button id="btn-toggle-quality" class="dock-btn" title="Chất lượng 3D: Cao (Bloom) / Tiết kiệm">⚡</button>
+        <button id="btn-toggle-music" class="dock-btn muted" title="Bật/tắt nhạc nền ngũ cung">🎵</button>
+        <button id="btn-toggle-sound" class="dock-btn" title="Bật/tắt hiệu ứng âm thanh">🔊</button>
+        <button id="btn-toggle-motion" class="dock-btn" title="Giảm hiệu ứng chuyển động">✨</button>
+        <button id="btn-open-assets" class="dock-btn" title="Tài sản &amp; Xây nhà">
+          🏘️<span id="assets-badge" class="dock-badge hidden">0</span>
+        </button>
+        <button id="btn-open-trade" class="dock-btn" title="Giao dịch tài sản">🤝</button>
+        <button id="btn-open-help" class="dock-btn" title="Luật chơi">❓</button>
+        <button id="btn-leave-game" class="dock-btn dock-danger" title="Rời phòng">↪</button>
+      </nav>
+
+      <!-- RIGHT EDGE EMOTE & CHAT DOCK -->
+      <nav class="edge-dock right-dock" aria-label="Cảm xúc &amp; Chat">
+        <button class="dock-btn emote-btn" data-emote="😂" title="Cười">😂</button>
+        <button class="dock-btn emote-btn" data-emote="😭" title="Khóc">😭</button>
+        <button class="dock-btn emote-btn" data-emote="🔥" title="Cháy">🔥</button>
+        <button class="dock-btn emote-btn" data-emote="💸" title="Hết tiền">💸</button>
+        <button class="dock-btn emote-btn" data-emote="😱" title="Choáng">😱</button>
+        <button class="dock-btn emote-btn" data-emote="👏" title="Vỗ tay">👏</button>
+        <button id="btn-open-chat" class="dock-btn dock-chat-btn" title="Nhật ký &amp; Chat">
+          💬<span id="chat-badge" class="dock-badge hidden">0</span>
+        </button>
+      </nav>
+
+      <!-- BOTTOM-CENTER FLOATING ACTION CLUSTER (leaves 3D Vietnam map & 3D dice unobstructed!) -->
+      <div class="bottom-action-cluster">
+        <div id="status-banner" class="status-pill hidden"></div>
+        <div id="action-bar" class="action-bar"></div>
+        <div class="orbit-hint">Kéo xoay 3D · Lăn zoom · Bấm ô xem Sổ Đỏ</div>
+      </div>
+
+      <!-- FLOATING HOVER PREVIEW TOOLTIP -->
+      <div id="tile-tooltip" class="tile-tooltip hidden" role="tooltip"></div>
+    </div>
+
+    <!-- DUEL 1v1 OVERLAYS (Blind Tax 5s, Skill Check 2s, Result Banner) -->
+    <div id="duel-overlay-root"></div>
+
+    <!-- LEFT SLIDE-OVER DRAWER: TÀI SẢN & XÂY NHÀ -->
+    <aside id="assets-drawer" class="side-drawer drawer-left hidden" aria-label="Quản lý tài sản">
+      <div class="drawer-head">
+        <h3>🏘️ Tài sản &amp; Xây nhà</h3>
+        <button class="drawer-close" data-close-drawer="assets-drawer">✕</button>
+      </div>
+      <div class="bank-summary">
+        <div><span>🏠 Nhà còn:</span> <strong id="bank-houses">32</strong></div>
+        <div><span>🏨 KS còn:</span> <strong id="bank-hotels">12</strong></div>
+        <div id="jackpot-box" class="hidden"><span>🎊 Hũ Lễ Hội:</span> <strong id="jackpot-amount">0K</strong></div>
+      </div>
+      <div id="my-properties-list" class="my-properties-list">
+        <div class="empty-state">Bạn chưa sở hữu ô đất nào.</div>
+      </div>
+      <div id="pending-trades-box" class="pending-trades-box"></div>
+      <button id="btn-drawer-trade" class="btn btn-gold btn-block">🤝 Đề nghị giao dịch</button>
+    </aside>
+
+    <!-- RIGHT SLIDE-OVER DRAWER: NHẬT KÝ & CHAT -->
+    <aside id="chat-drawer" class="side-drawer drawer-right hidden" aria-label="Nhật ký và trò chuyện">
+      <div class="drawer-head">
+        <h3>💬 Nhật ký &amp; Chat</h3>
+        <button class="drawer-close" data-close-drawer="chat-drawer">✕</button>
+      </div>
+      <div id="game-log" class="game-log"></div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" maxlength="140" placeholder="Nhắn tin cả bàn..." autocomplete="off" />
+        <button type="submit" class="btn btn-plum btn-sm">Gửi</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- MODAL: TITLE DEED (SỔ ĐỎ) -->
+  <div id="deed-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card deed-card">
+      <button class="modal-close" data-close="deed-modal">✕</button>
+      <div id="deed-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CARD REVEAL -->
+  <div id="card-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card card-reveal">
+      <div id="card-reveal-badge" class="card-reveal-badge">CƠ HỘI</div>
+      <div id="card-reveal-icon" class="card-reveal-icon">✨</div>
+      <p id="card-reveal-text" class="card-reveal-text"></p>
+      <button class="btn btn-plum" data-close="card-modal">Đã hiểu</button>
+    </div>
+  </div>
+
+  <!-- MODAL: LIVE AUCTION -->
+  <div id="auction-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card auction-card">
+      <div class="auction-head">
+        <span class="badge-live">🔨 ĐẤU GIÁ TRỰC TIẾP</span>
+        <span id="auction-timer-text" class="auction-timer-text">12s</span>
+      </div>
+      <div class="auction-progress"><div id="auction-progress-bar" class="auction-progress-bar"></div></div>
+      <h2 id="auction-space-name" class="auction-space-name">TP.HCM</h2>
+      <div id="auction-space-meta" class="auction-space-meta">Giá gốc: 4tr</div>
+      <div class="auction-current-box">
+        <div>Giá cao nhất hiện tại</div>
+        <strong id="auction-high-bid">0K</strong>
+        <div id="auction-high-bidder" class="auction-high-bidder">Chưa có ai trả giá</div>
+      </div>
+      <div id="auction-controls" class="auction-controls"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRADE -->
+  <div id="trade-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card trade-card">
+      <button class="modal-close" data-close="trade-modal">✕</button>
+      <h2>🤝 Giao dịch tài sản</h2>
+      <label class="field">
+        <span>Chọn người giao dịch</span>
+        <select id="trade-target"></select>
+      </label>
+      <div class="trade-columns">
+        <div class="trade-col">
+          <h3>Bạn đưa</h3>
+          <label class="field">
+            <span>Tiền mặt (K)</span>
+            <input id="trade-give-cash" type="number" min="0" step="100" value="0" />
+          </label>
+          <label class="field">
+            <span>Thẻ Ra Tù</span>
+            <input id="trade-give-jail" type="number" min="0" max="2" value="0" />
+          </label>
+          <div id="trade-give-props" class="trade-prop-list"></div>
+        </div>
+        <div class="trade-col">
+          <h3>Bạn nhận</h3>
+          <label class="field">
+            <span>Tiền mặt (K)</span>
+            <input id="trade-recv-cash" type="number" min="0" step="100" value="0" />
+          </label>
+          <label class="field">
+            <span>Thẻ Ra Tù</span>
+            <input id="trade-recv-jail" type="number" min="0" max="2" value="0" />
+          </label>
+          <div id="trade-recv-props" class="trade-prop-list"></div>
+        </div>
+      </div>
+      <div class="trade-footer">
+        <button class="btn btn-ghost" data-close="trade-modal">Hủy</button>
+        <button id="btn-submit-trade" class="btn btn-plum">Gửi đề nghị</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HELP -->
+  <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card help-card">
+      <button class="modal-close" data-close="help-modal">✕</button>
+      <h2 id="help-title">Luật chơi Cờ Tỷ Phú Việt Nam 3D (40 ô)</h2>
+      <ul id="help-list" class="help-list">
+        <li><strong>Điều khiển 3D:</strong> Kéo chuột để xoay bàn cờ 360°, lăn chuột để zoom. Bấm <strong>🎥</strong> để đổi góc nhìn nhanh.</li>
+        <li><strong>Qua ô XUẤT PHÁT:</strong> Nhận lương 2tr VNĐ.</li>
+        <li><strong>Tung đôi:</strong> Đi thêm lượt; 3 đôi liên tiếp → Vào Tù.</li>
+        <li><strong>Bộ màu (Monopoly):</strong> Đủ bộ màu → thuê đất trống <strong>x2</strong> và xây Nhà / Khách Sạn 3D.</li>
+        <li><strong>Đấu giá:</strong> Không mua đất trống → cả bàn đấu giá trực tiếp (12 giây).</li>
+        <li><strong>Sổ Đỏ:</strong> Bấm trực tiếp vào bất kỳ ô đất 3D nào để xem thông tin chi tiết.</li>
+      </ul>
+      <button class="btn btn-plum" data-close="help-modal">Chơi tiếp</button>
+    </div>
+  </div>
+
+  <!-- MODAL: GAME OVER -->
+  <div id="gameover-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card gameover-card">
+      <div class="trophy-icon">🏆</div>
+      <h2 id="winner-title">CHÚC MỪNG CHIẾN THẮNG!</h2>
+      <div id="rankings-list" class="rankings-list"></div>
+      <div class="gameover-actions">
+        <button id="btn-play-again" class="btn btn-plum btn-lg">🔄 Chơi ván mới</button>
+        <button id="btn-gameover-lobby" class="btn btn-ghost">Về sảnh</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="chibi.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
